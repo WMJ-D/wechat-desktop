@@ -1,0 +1,30 @@
+appId: com.zhibo.wechat
+productName: WeChatIM
+# 不自动重建原生模块：better-sqlite3 已是 Electron ABI 的产物，
+# 重建时若应用正在运行会因文件被占用（EBUSY）而失败
+npmRebuild: false
+# 直接使用本地已安装的 Electron 打包，避免从 GitHub 下载（内网不通）
+electronDist: node_modules/electron/dist
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - dist-electron/**
+  - build/icon.png
+  - package.json
+asar: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: WeChatIM
+win:
+  # 应用图标（由 scripts/build-icon.mjs 生成）
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: ${productName}-${version}-win-x64-setup.${ext}

@@ -1,0 +1,456 @@
+/* ============================================================
+ *  全局样式
+ *  颜色/阴影/圆角一律引用 tokens.scss 中的语义令牌，
+ *  以便三套主题（标准 / 液态玻璃 / 新拟态）共享同一套组件代码。
+ * ============================================================ */
+
+@import './tokens.scss';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+  transition:
+    background-color var(--duration-normal) var(--ease-standard),
+    color var(--duration-normal) var(--ease-standard);
+}
+
+/* 底色统一由 html 承载，保证不被 #app 的 overflow:hidden 裁切 */
+html {
+  background-color: var(--bg-canvas);
+}
+
+/* ============================================================
+ *  主题专属的画布效果
+ * ============================================================ */
+
+/* 液态玻璃：画布底部铺设渐变光晕，为玻璃层提供折射底色
+ * 放在 html 上并用 fixed 定位：body/#app 有 overflow:hidden，
+ * 若光晕挂在 body 上会被裁切且坐标基于 body 盒模型。
+ * 同时给 html 设背景色兜底，避免渐变之外的区域透出白底。 */
+.theme-glass {
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(circle at 12% 15%, rgba(99, 102, 241, 0.5), transparent 45%),
+    radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.44), transparent 48%),
+    radial-gradient(circle at 78% 88%, rgba(14, 165, 233, 0.42), transparent 46%),
+    radial-gradient(circle at 8% 85%, rgba(236, 72, 153, 0.34), transparent 42%),
+    radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.26), transparent 58%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+.theme-glass body {
+  background: transparent;
+}
+
+/* 新拟态：底色保持纯净同色系，立体感全部由阴影承担 */
+.theme-neumorphism {
+  background-color: var(--bg-canvas);
+}
+
+.theme-neumorphism body {
+  background: transparent;
+}
+
+/* ============================================================
+ *  滚动条
+ * ============================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--text-tertiary);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ============================================================
+ *  通用工具类
+ * ============================================================ */
+.flex {
+  display: flex;
+}
+.flex-col {
+  display: flex;
+  flex-direction: column;
+}
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.items-center {
+  align-items: center;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.justify-center {
+  justify-content: center;
+}
+.gap-8 {
+  gap: 8px;
+}
+.gap-16 {
+  gap: 16px;
+}
+
+/* 文本省略 */
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 头像 */
+.avatar {
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-disabled);
+  flex-shrink: 0;
+}
+
+/* ============================================================
+ *  玻璃表面工具类
+ * ============================================================ */
+.glass-surface {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  border: 1px solid var(--glass-border);
+}
+
+/* ============================================================
+ *  Element Plus 主题适配
+ *  通过 CSS 变量覆盖 Element Plus 的设计令牌，使组件跟随主题。
+ *  注意：EP 弹层（dialog/dropdown/message）会 teleport 到 body，
+ *  因此令牌必须定义在 html/:root 上，页面级作用域无效。
+ * ============================================================ */
+:root {
+  --el-color-primary: var(--accent-primary);
+  --el-color-primary-light-3: var(--accent-primary-hover);
+  --el-color-primary-light-5: var(--accent-primary-hover);
+  --el-color-primary-light-7: var(--accent-primary-soft);
+  --el-color-primary-light-8: var(--accent-primary-soft);
+  --el-color-primary-light-9: var(--accent-primary-soft);
+  --el-color-primary-dark-2: var(--accent-primary-active);
+  --el-color-primary-rgb: var(--accent-primary-rgb);
+
+  --el-color-success: var(--success-color);
+  --el-color-success-light-3: var(--success-color);
+  --el-color-success-light-5: var(--success-soft);
+  --el-color-success-light-7: var(--success-soft);
+  --el-color-success-light-8: var(--success-soft);
+  --el-color-success-light-9: var(--success-soft);
+  --el-color-success-dark-2: var(--success-color);
+
+  --el-color-warning: var(--warning-color);
+  --el-color-warning-light-3: var(--warning-color);
+  --el-color-warning-light-5: var(--warning-soft);
+  --el-color-warning-light-7: var(--warning-soft);
+  --el-color-warning-light-8: var(--warning-soft);
+  --el-color-warning-light-9: var(--warning-soft);
+  --el-color-warning-dark-2: var(--warning-color);
+
+  --el-color-danger: var(--danger-color);
+  --el-color-danger-light-3: var(--danger-color);
+  --el-color-danger-light-5: var(--danger-color);
+  --el-color-danger-light-7: var(--danger-soft);
+  --el-color-danger-light-8: var(--danger-soft);
+  --el-color-danger-light-9: var(--danger-soft);
+  --el-color-danger-dark-2: var(--danger-color);
+  --el-color-danger-rgb: var(--danger-rgb);
+
+  --el-color-error: var(--danger-color);
+  --el-color-error-light-3: var(--danger-color);
+  --el-color-error-light-5: var(--danger-color);
+  --el-color-error-light-7: var(--danger-soft);
+  --el-color-error-light-8: var(--danger-soft);
+  --el-color-error-light-9: var(--danger-soft);
+  --el-color-error-dark-2: var(--danger-color);
+
+  --el-color-info: var(--text-tertiary);
+  --el-color-info-light-3: var(--text-tertiary);
+  --el-color-info-light-5: var(--text-tertiary);
+  --el-color-info-light-7: var(--bg-disabled);
+  --el-color-info-light-8: var(--bg-disabled);
+  --el-color-info-light-9: var(--bg-disabled);
+  --el-color-info-dark-2: var(--text-secondary);
+
+  --el-text-color-primary: var(--text-primary);
+  --el-text-color-regular: var(--text-primary);
+  --el-text-color-secondary: var(--text-secondary);
+  --el-text-color-placeholder: var(--text-placeholder);
+  --el-text-color-disabled: var(--text-tertiary);
+
+  --el-border-color: var(--border-color);
+  --el-border-color-light: var(--border-color-light);
+  --el-border-color-lighter: var(--border-color-light);
+  --el-border-color-extra-light: var(--border-color-light);
+  --el-border-color-dark: var(--border-color-strong);
+  --el-border-color-darker: var(--border-color-strong);
+  --el-border-color-hover: var(--accent-primary);
+
+  --el-fill-color-blank: var(--bg-surface);
+  --el-fill-color-light: var(--bg-hover);
+  --el-fill-color-lighter: var(--bg-hover);
+  --el-fill-color: var(--bg-disabled);
+  --el-fill-color-dark: var(--bg-disabled);
+  --el-fill-color-darker: var(--bg-disabled);
+  --el-fill-color-extra-light: var(--bg-surface);
+
+  --el-bg-color: var(--bg-surface);
+  --el-bg-color-page: var(--bg-canvas);
+  --el-bg-color-overlay: var(--bg-surface-raised);
+
+  --el-disabled-bg-color: var(--bg-disabled);
+  --el-disabled-text-color: var(--text-tertiary);
+  --el-disabled-border-color: var(--border-color-light);
+
+  --el-border-radius-base: var(--radius-md);
+  --el-border-radius-small: var(--radius-sm);
+
+  --el-box-shadow-light: var(--shadow-sm);
+  --el-box-shadow-lighter: var(--shadow-xs);
+  --el-box-shadow: var(--shadow-md);
+
+  --el-mask-color: var(--bg-overlay);
+}
+
+/* Element Plus 的 message/notification/dialog 挂在 body 上，需显式跟随主题 */
+.el-message,
+.el-notification,
+.el-message-box,
+.el-overlay {
+  --el-bg-color-overlay: var(--bg-surface-raised);
+  --el-text-color-primary: var(--text-primary);
+  --el-border-color-lighter: var(--border-color-light);
+}
+
+/* 自绘标题条占位：弹层从标题条下方开始，避免抽屉/对话框盖住窗口控制按钮 */
+.el-overlay {
+  top: var(--titlebar-height);
+  height: calc(100% - var(--titlebar-height));
+}
+
+.el-message {
+  border: var(--border-width) solid var(--border-color-light);
+  box-shadow: var(--shadow-md);
+  background: var(--bg-surface-raised);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+/* EP 内部存在无法变量化的硬编码色，需按主题覆写 */
+.el-tabs__active-bar {
+  background-color: var(--accent-primary);
+}
+
+.el-table {
+  --el-table-tr-bg-color: var(--bg-surface);
+  --el-table-header-bg-color: var(--bg-surface-sunken);
+  --el-table-row-hover-bg-color: var(--bg-hover);
+  --el-table-border-color: var(--border-color-light);
+}
+
+.el-empty__description p {
+  color: var(--text-tertiary);
+}
+
+/* 标签：浅色底 + 对应实色字，避免 warning/success 浅色阶被覆盖成实色后变成色块 */
+.el-tag {
+  --el-tag-text-color: var(--el-color-primary);
+  --el-tag-bg-color: var(--el-color-primary-light-9);
+  --el-tag-border-color: var(--el-color-primary-light-8);
+}
+.el-tag--success {
+  --el-tag-text-color: var(--success-color);
+  --el-tag-bg-color: var(--success-soft);
+  --el-tag-border-color: var(--success-soft);
+}
+.el-tag--warning {
+  --el-tag-text-color: var(--warning-color);
+  --el-tag-bg-color: var(--warning-soft);
+  --el-tag-border-color: var(--warning-soft);
+}
+.el-tag--danger,
+.el-tag--error {
+  --el-tag-text-color: var(--danger-color);
+  --el-tag-bg-color: var(--danger-soft);
+  --el-tag-border-color: var(--danger-soft);
+}
+.el-tag--info {
+  --el-tag-text-color: var(--text-secondary);
+  --el-tag-bg-color: var(--bg-disabled);
+  --el-tag-border-color: var(--border-color-light);
+}
+
+/* Tooltip 挂在 body，必须单独主题化；默认 dark 白字会被玻璃主题的白底 popper 盖掉 */
+.el-popper.is-light,
+.el-popper.is-dark {
+  --el-bg-color: var(--bg-surface-raised);
+  --el-text-color-primary: var(--text-primary);
+  background: var(--bg-surface-raised) !important;
+  color: var(--text-primary) !important;
+  border: var(--border-width) solid var(--border-color-light);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+.el-popper.is-light .el-popper__arrow::before,
+.el-popper.is-dark .el-popper__arrow::before {
+  background: var(--bg-surface-raised) !important;
+  border: var(--border-width) solid var(--border-color-light);
+  border-left-color: transparent;
+  border-top-color: transparent;
+}
+
+/* ============================================================
+ *  主题差异化微调
+ * ============================================================ */
+
+/* 液态玻璃：面板与卡片需要半透明 + 模糊才能形成玻璃层 */
+.theme-glass {
+  .glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* 聊天区：消息流保持透明，让背景光晕透上来 */
+  .chat-area,
+  .message-list {
+    background: transparent;
+  }
+
+  /* 气泡本身也是玻璃层：半透明 + 背景模糊 */
+  .bubble {
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+  }
+
+  /* 会话列表 / 输入区 / 顶栏：半透明玻璃面板 */
+  .conversation-list,
+  .chat-header,
+  .chat-input {
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+
+  /* Element Plus 的浮层组件同样需要玻璃质感（不含 tooltip，避免白底白字） */
+  .el-dropdown-menu,
+  .el-select-dropdown {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+  }
+
+  /* 对话框 / 抽屉面板：半透明玻璃面板 */
+  .el-dialog,
+  .el-drawer {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .el-dialog__header,
+  .el-dialog__body,
+  .el-drawer__header,
+  .el-drawer__body {
+    background: transparent;
+  }
+}
+
+/* 新拟态：Element Plus 的输入类组件改用内阴影凹陷效果 */
+.theme-neumorphism {
+  .el-input__wrapper,
+  .el-textarea__inner {
+    background: var(--bg-surface-sunken);
+    box-shadow:
+      inset 3px 3px 6px rgba(163, 177, 198, 0.45),
+      inset -3px -3px 6px rgba(255, 255, 255, 0.7);
+    border: none;
+  }
+
+  .el-input__wrapper.is-focus,
+  .el-textarea__inner:focus {
+    box-shadow:
+      inset 3px 3px 6px rgba(163, 177, 198, 0.45),
+      inset -3px -3px 6px rgba(255, 255, 255, 0.7),
+      0 0 0 2px var(--accent-primary-soft);
+  }
+
+  .el-button:not(.is-text):not(.is-link) {
+    border: none;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .el-button:not(.is-text):not(.is-link):hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .el-button:not(.is-text):not(.is-link):active {
+    box-shadow: inset 2px 2px 5px rgba(163, 177, 198, 0.5),
+      inset -2px -2px 5px rgba(255, 255, 255, 0.6);
+  }
+
+  .el-dropdown-menu,
+  .el-select-dropdown {
+    background: var(--bg-surface-raised);
+    border: none;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* 聊天输入区：工具栏按钮悬停浮起、按下凹陷，发送按钮用强调色同色系投影 */
+  .chat-input .composer-toolbar .tool-btn:hover {
+    background: var(--bg-surface-raised);
+    color: var(--accent-primary);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .chat-input .composer-toolbar .tool-btn:active {
+    background: var(--bg-surface-raised);
+    box-shadow:
+      inset 2px 2px 4px rgba(163, 177, 198, 0.5),
+      inset -2px -2px 4px rgba(255, 255, 255, 0.7);
+  }
+
+  .chat-input .el-button:not(.is-text):not(.is-link) {
+    box-shadow:
+      4px 6px 14px rgba(91, 124, 250, 0.35),
+      -3px -3px 9px rgba(255, 255, 255, 0.7);
+  }
+
+  .chat-input .el-button:not(.is-text):not(.is-link):hover {
+    box-shadow:
+      6px 8px 18px rgba(91, 124, 250, 0.42),
+      -3px -3px 9px rgba(255, 255, 255, 0.75);
+  }
+}

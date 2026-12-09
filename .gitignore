@@ -1,18 +1,56 @@
-# Build and Release Folders
-bin-debug/
-bin-release/
-[Oo]bj/
-[Bb]in/
+# ===== 通用 =====
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+.idea/
+.vscode/
+*.iml
 
-# Other files and folders
-.settings/
+# 本地开发工具/缓存
+.arts/
+.codeartsdoer/
+.security/
 
-# Executables
-*.swf
-*.air
-*.ipa
-*.apk
+# ===== 后端 Java / Maven =====
+wechat-server/target/
+wechat-server/*.class
+wechat-server/.classpath
+wechat-server/.project
+wechat-server/.settings/
 
-# Project files, i.e. `.project`, `.actionScriptProperties` and `.flexProperties`
-# should NOT be excluded as they contain compiler settings and other important
-# information for Eclipse / Flash Builder.
+# 运行期数据（不上传真实文件/数据库）
+wechat-server/uploads/
+wechat-server/logs/
+
+# 发布产物（安装包体积大，不纳入源码仓库）
+wechat-server/release/*.exe
+wechat-server/release/*.blockmap
+wechat-server/release/builder-debug.yml
+wechat-server/release/win-unpacked/
+
+# 环境变量与敏感配置
+.env
+.env.local
+.env.*.local
+**/application-local.yml
+**/application-prod.yml
+
+# ===== 前端 Electron / Node =====
+wechat-desktop/node_modules/
+wechat-desktop/dist/
+wechat-desktop/dist-electron/
+wechat-desktop/out/
+wechat-desktop/release/
+wechat-desktop/build/*
+!wechat-desktop/build/icon.ico
+!wechat-desktop/build/icon.png
+wechat-desktop/.vite/
+
+# 本地用户数据（SQLite / 已下载媒体）
+wechat-desktop/userData/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- CSP 由 vite 构建按后端地址动态注入（见 vite.config.ts 的 csp-backend-origin 插件），
+       白名单里的后端来源与 utils/apiUrl.ts 的请求地址始终一致 -->
+  <meta http-equiv="Content-Security-Policy" content="__CSP__" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WeChat IM</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/main.ts"></script>
+</body>
+</html>

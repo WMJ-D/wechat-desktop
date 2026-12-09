@@ -1,0 +1,411 @@
+/**
+ * 设计令牌（Design Tokens）
+ *
+ * 分层结构：
+ *   L0 原始色板（palette）      —— 固定值，三套主题共享
+ *   L1 语义令牌（semantic）      —— 标准风格的取值，作为默认值
+ *   L2 组件令牌（component）    —— 供具体组件消费
+ *
+ * 主题切换只覆盖 L1/L2，组件代码只消费 L1/L2，因此无需为每套主题重写组件。
+ */
+
+// ============================================================
+//  L0 原始色板
+// ============================================================
+:root {
+  // 中性色阶
+  --palette-white: #ffffff;
+  --palette-black: #000000;
+  --palette-gray-50: #fafafa;
+  --palette-gray-100: #f5f7fa;
+  --palette-gray-200: #ebeef5;
+  --palette-gray-300: #e4e7ed;
+  --palette-gray-400: #dcdfe6;
+  --palette-gray-500: #c0c4cc;
+  --palette-gray-600: #909399;
+  --palette-gray-700: #606266;
+  --palette-gray-800: #303133;
+  --palette-gray-900: #1f2329;
+
+  // 品牌色
+  --palette-blue-100: #ecf5ff;
+  --palette-blue-300: #79bbff;
+  --palette-blue-500: #409eff;
+  --palette-blue-600: #337ecc;
+  --palette-blue-700: #2b5a9e;
+
+  --palette-green-500: #67c23a;
+  --palette-green-100: #f0f9eb;
+  --palette-red-500: #f56c6c;
+  --palette-red-100: #fef0f0;
+  --palette-orange-500: #e6a23c;
+  --palette-purple-500: #8b5cf6;
+  --palette-indigo-500: #6366f1;
+}
+
+// ============================================================
+//  L1 语义令牌 —— 默认（标准风格）
+// ============================================================
+:root,
+[data-theme='standard'] {
+  color-scheme: light;
+
+  // ---- 背景层 ----
+  --bg-canvas: var(--palette-gray-100);
+  --bg-surface: var(--palette-white);
+  --bg-surface-raised: var(--palette-white);
+  --bg-surface-sunken: var(--palette-gray-200);
+  --bg-overlay: rgba(0, 0, 0, 0.5);
+  --bg-hover: var(--palette-gray-100);
+  --bg-active: var(--palette-blue-100);
+  --bg-selected: var(--palette-blue-100);
+  --bg-disabled: var(--palette-gray-200);
+
+  // ---- 文本层 ----
+  --text-primary: var(--palette-gray-800);
+  --text-secondary: var(--palette-gray-600);
+  --text-tertiary: var(--palette-gray-500);
+  --text-placeholder: var(--palette-gray-500);
+  --text-inverse: var(--palette-white);
+  --text-link: var(--palette-blue-500);
+  --text-accent: var(--palette-blue-500);
+
+  // ---- 边框层 ----
+  --border-color: var(--palette-gray-300);
+  --border-color-light: var(--palette-gray-200);
+  --border-color-strong: var(--palette-gray-400);
+  --border-width: 1px;
+
+  // ---- 品牌/强调 ----
+  --accent-primary: var(--palette-blue-500);
+  --accent-primary-hover: var(--palette-blue-300);
+  --accent-primary-active: var(--palette-blue-600);
+  --accent-primary-soft: var(--palette-blue-100);
+  --accent-primary-rgb: 64, 158, 255;
+  --accent-on-primary: var(--palette-white);
+
+  --success-color: var(--palette-green-500);
+  --success-soft: var(--palette-green-100);
+  --warning-color: var(--palette-orange-500);
+  --warning-soft: #fdf6ec;
+  --danger-color: var(--palette-red-500);
+  --danger-soft: var(--palette-red-100);
+  --danger-rgb: 245, 108, 108;
+
+  // ---- 阴影 ----
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-none: none;
+
+  // ---- 玻璃/模糊（标准风格不使用）----
+  --glass-blur: 0px;
+  --glass-bg: transparent;
+  --glass-border: transparent;
+  --glass-saturation: 100%;
+
+  // ---- 圆角 ----
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 999px;
+
+  // ---- 间距 ----
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  // ---- 动效 ----
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --duration-slow: 320ms;
+}
+
+// ============================================================
+//  L1 语义令牌 —— 液态玻璃
+// ============================================================
+[data-theme='glass'] {
+  color-scheme: light;
+
+  // 背景带渐变光晕，形成玻璃折射的底色
+  --bg-canvas: #eef1f8;
+  --bg-surface: rgba(255, 255, 255, 0.55);
+  --bg-surface-raised: rgba(255, 255, 255, 0.72);
+  --bg-surface-sunken: rgba(255, 255, 255, 0.32);
+  --bg-overlay: rgba(31, 35, 41, 0.42);
+  --bg-hover: rgba(255, 255, 255, 0.42);
+  --bg-active: rgba(99, 102, 241, 0.14);
+  --bg-selected: rgba(99, 102, 241, 0.16);
+  --bg-disabled: rgba(255, 255, 255, 0.28);
+
+  --text-primary: #1b1f2a;
+  --text-secondary: #5a6172;
+  --text-tertiary: #8b93a5;
+  --text-placeholder: #a5acbd;
+  --text-inverse: #ffffff;
+  --text-link: #4f46e5;
+  --text-accent: #4f46e5;
+
+  --border-color: rgba(255, 255, 255, 0.62);
+  --border-color-light: rgba(255, 255, 255, 0.4);
+  --border-color-strong: rgba(255, 255, 255, 0.85);
+  --border-width: 1px;
+
+  --accent-primary: #6366f1;
+  --accent-primary-hover: #818cf8;
+  --accent-primary-active: #4f46e5;
+  --accent-primary-soft: rgba(99, 102, 241, 0.13);
+  --accent-primary-rgb: 99, 102, 241;
+  --accent-on-primary: #ffffff;
+
+  --success-color: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --warning-color: #f59e0b;
+  --warning-soft: rgba(245, 158, 11, 0.16);
+  --danger-color: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --danger-rgb: 239, 68, 68;
+
+  // 玻璃阴影：柔和漫射 + 顶部高光
+  --shadow-xs: 0 1px 2px rgba(99, 102, 241, 0.06);
+  --shadow-sm: 0 2px 8px rgba(99, 102, 241, 0.09);
+  --shadow-md: 0 8px 24px rgba(99, 102, 241, 0.12);
+  --shadow-lg: 0 16px 40px rgba(99, 102, 241, 0.16);
+  --shadow-none: none;
+
+  --glass-blur: 22px;
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.6);
+  --glass-saturation: 180%;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+}
+
+// ============================================================
+//  L1 语义令牌 —— 新拟态
+// ============================================================
+[data-theme='neumorphism'] {
+  color-scheme: light;
+
+  // 同色系底色，浮雕效果来自光影而非边框
+  --bg-canvas: #e8ecf3;
+  --bg-surface: #e8ecf3;
+  --bg-surface-raised: #edf1f7;
+  --bg-surface-sunken: #e2e7ef;
+  --bg-overlay: rgba(40, 46, 58, 0.45);
+  --bg-hover: #e3e8f0;
+  --bg-active: rgba(91, 124, 250, 0.12);
+  --bg-selected: rgba(91, 124, 250, 0.14);
+  --bg-disabled: #e4e8ef;
+
+  --text-primary: #2a3140;
+  --text-secondary: #6b7484;
+  --text-tertiary: #9aa2b1;
+  --text-placeholder: #a8b0be;
+  --text-inverse: #ffffff;
+  --text-link: #4a6cf7;
+  --text-accent: #4a6cf7;
+
+  // 边框不可见，浮雕靠双向阴影
+  --border-color: transparent;
+  --border-color-light: transparent;
+  --border-color-strong: transparent;
+  --border-width: 0px;
+
+  --accent-primary: #5b7cfa;
+  --accent-primary-hover: #6f8cfb;
+  --accent-primary-active: #4666e8;
+  --accent-primary-soft: rgba(91, 124, 250, 0.14);
+  --accent-primary-rgb: 91, 124, 250;
+  --accent-on-primary: #ffffff;
+
+  --success-color: #48b78a;
+  --success-soft: rgba(72, 183, 138, 0.16);
+  --warning-color: #e0913a;
+  --warning-soft: rgba(224, 145, 58, 0.16);
+  --danger-color: #e5646e;
+  --danger-soft: rgba(229, 100, 110, 0.16);
+  --danger-rgb: 229, 100, 110;
+
+  // 新拟态特征：外阴影（暗）+ 内阴影（亮），双向成对
+  --shadow-xs: 2px 2px 4px rgba(163, 177, 198, 0.4), -2px -2px 4px rgba(255, 255, 255, 0.7);
+  --shadow-sm: 4px 4px 8px rgba(163, 177, 198, 0.42), -4px -4px 8px rgba(255, 255, 255, 0.72);
+  --shadow-md: 8px 8px 16px rgba(163, 177, 198, 0.45), -8px -8px 16px rgba(255, 255, 255, 0.75);
+  --shadow-lg: 14px 14px 28px rgba(163, 177, 198, 0.48), -14px -14px 28px rgba(255, 255, 255, 0.78);
+  --shadow-none: none;
+
+  --glass-blur: 0px;
+  --glass-bg: transparent;
+  --glass-border: transparent;
+  --glass-saturation: 100%;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 999px;
+}
+
+// ============================================================
+//  L2 组件令牌
+// ============================================================
+:root {
+  // ---- 应用外壳 ----
+  --app-shell-bg: var(--bg-canvas);
+  --app-sidebar-bg: #2c3e50;
+  --app-sidebar-text: #bdc3c7;
+  --app-sidebar-text-active: #ffffff;
+  --app-sidebar-active-bg: rgba(64, 158, 255, 0.2);
+  --app-sidebar-active-border: var(--palette-blue-500);
+  --app-sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+
+  // ---- 侧栏用户块（头像 + 昵称）----
+  --sidebar-user-bg: transparent;
+  --sidebar-user-shadow: none;
+  --sidebar-user-hover-shadow: none;
+  --sidebar-user-radius: var(--radius-md);
+  --sidebar-user-margin: 0 0 24px;
+  --sidebar-user-padding: 8px;
+  --sidebar-user-name: var(--app-sidebar-text);
+
+  // ---- 自绘标题条（系统标题栏已隐藏）----
+  --titlebar-bg: var(--bg-canvas);
+  --titlebar-symbol: var(--text-secondary);
+  --titlebar-height: 36px;
+
+  // ---- 聊天页 ----
+  --chat-list-bg: var(--bg-surface);
+  --chat-list-width: 260px;
+  --chat-bubble-bg: #ffffff;
+  --chat-bubble-shadow: var(--shadow-xs);
+  --chat-bubble-self-shadow: var(--shadow-xs);
+  --chat-bubble-radius: var(--radius-md);
+  --chat-bubble-self-bg: var(--palette-blue-500);
+  --chat-bubble-self-text: #ffffff;
+  --chat-input-bg: var(--bg-surface);
+  --chat-input-shadow: none;
+  --chat-input-radius: 0;
+  --chat-input-margin: 0;
+
+  // 消息流容器：默认不额外分层，主题可覆盖为凹陷 / 抬升面板
+  --chat-stream-bg: transparent;
+  --chat-stream-shadow: none;
+  --chat-stream-radius: 0;
+  --chat-stream-margin: 0;
+
+  // 富文本输入框
+  --chat-editor-bg: var(--bg-surface);
+  --chat-editor-shadow: none;
+
+  // ---- 列表项 ----
+  --list-item-hover-bg: var(--bg-hover);
+  --list-item-active-bg: var(--bg-selected);
+  --list-item-radius: var(--radius-md);
+
+  // ---- 卡片 ----
+  --card-bg: var(--bg-surface);
+  --card-radius: var(--radius-lg);
+  --card-shadow: var(--shadow-sm);
+  --card-border: var(--border-width) solid var(--border-color);
+
+  // ---- 通话浮层（刻意暗室设计，豁免主题，三套主题下保持一致）----
+  --call-overlay-bg: rgba(0, 0, 0, 0.85);
+  --call-panel-bg: #1f1f1f;
+  --call-panel-text: #ffffff;
+  --call-subtext: #aaaaaa;
+  --call-video-bg: #000000;
+  --call-video-border: #ffffff;
+}
+
+// ---- 液态玻璃专属：外壳与表面 ----
+[data-theme='glass'] {
+  // 外壳保持透明，让 body 的渐变光晕透上来供 backdrop-filter 折射
+  --app-shell-bg: transparent;
+  --app-sidebar-bg: rgba(30, 36, 52, 0.72);
+  --app-sidebar-text: rgba(255, 255, 255, 0.72);
+  --app-sidebar-text-active: #ffffff;
+  --app-sidebar-active-bg: rgba(255, 255, 255, 0.16);
+  --app-sidebar-active-border: rgba(255, 255, 255, 0.7);
+  --app-sidebar-hover-bg: rgba(255, 255, 255, 0.1);
+
+  // 聊天区：消息流区域透明，光晕才能透上来；气泡/列表/输入框用半透明玻璃
+  --chat-list-bg: rgba(255, 255, 255, 0.42);
+  --chat-bubble-bg: rgba(255, 255, 255, 0.62);
+  --chat-bubble-self-bg: rgba(99, 102, 241, 0.88);
+  --chat-input-bg: rgba(255, 255, 255, 0.55);
+  --card-shadow: var(--shadow-md);
+}
+
+// ---- 新拟态专属：外壳与表面 ----
+[data-theme='neumorphism'] {
+  --app-sidebar-bg: #e3e8f0;
+  --app-sidebar-text: #7b8595;
+  --app-sidebar-text-active: #3c4454;
+  --app-sidebar-active-bg: rgba(91, 124, 250, 0.14);
+  --app-sidebar-active-border: transparent;
+  --app-sidebar-hover-bg: rgba(255, 255, 255, 0.45);
+
+  // 侧栏用户块：浮起的小卡片，昵称居中
+  --sidebar-user-bg: var(--bg-surface-raised);
+  --sidebar-user-shadow:
+    4px 4px 10px rgba(163, 177, 198, 0.5),
+    -4px -4px 10px rgba(255, 255, 255, 0.8);
+  --sidebar-user-hover-shadow:
+    6px 6px 14px rgba(163, 177, 198, 0.55),
+    -6px -6px 14px rgba(255, 255, 255, 0.85);
+  --sidebar-user-radius: var(--radius-lg);
+  --sidebar-user-margin: 0 8px 20px;
+  --sidebar-user-padding: 12px 4px 10px;
+  --sidebar-user-name: var(--app-sidebar-text-active);
+
+  --card-shadow: var(--shadow-md);
+
+  // 聊天区层次：画布（底）→ 消息流（凹陷）→ 气泡（浮起）→ 输入面板（浮起）→ 输入框（凹陷）
+  // 每一层只靠「底色明度 + 双向阴影」区分，不引入边框与分割线。
+
+  // 消息流：整块向内凹陷，气泡才有可依托的底面
+  --chat-stream-bg: var(--bg-surface-sunken);
+  --chat-stream-shadow:
+    inset 4px 4px 10px rgba(163, 177, 198, 0.5),
+    inset -4px -4px 10px rgba(255, 255, 255, 0.75);
+  --chat-stream-radius: var(--radius-lg);
+  --chat-stream-margin: 12px 16px 6px;
+
+  // 对方气泡：比画布更亮，从凹陷底面浮起
+  --chat-bubble-bg: #eef2f9;
+  --chat-bubble-shadow:
+    4px 4px 10px rgba(163, 177, 198, 0.5),
+    -4px -4px 10px rgba(255, 255, 255, 0.85);
+  --chat-bubble-radius: var(--radius-lg);
+
+  // 自己的气泡：强调色渐变 + 同色系投影，和对方气泡拉开主次
+  --chat-bubble-self-bg: linear-gradient(135deg, #7090ff 0%, #5b7cfa 55%, #4a6cf7 100%);
+  --chat-bubble-self-shadow:
+    3px 5px 12px rgba(91, 124, 250, 0.38),
+    -3px -3px 9px rgba(255, 255, 255, 0.7);
+
+  // 输入区：浮起的面板
+  --chat-input-bg: var(--bg-surface-raised);
+  --chat-input-shadow:
+    6px 6px 14px rgba(163, 177, 198, 0.45),
+    -6px -6px 14px rgba(255, 255, 255, 0.8);
+  --chat-input-radius: var(--radius-lg);
+  --chat-input-margin: 6px 16px 14px;
+
+  // 输入框：在浮起面板上再凹陷一层
+  --chat-editor-bg: var(--bg-surface-sunken);
+  --chat-editor-shadow:
+    inset 3px 3px 7px rgba(163, 177, 198, 0.5),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.75);
+}

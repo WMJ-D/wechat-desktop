@@ -1,0 +1,118 @@
+# ============================================================
+#  即时通信聊天桌面 APP 后端配置
+#  敏感值一律通过环境变量注入，此处仅给本地开发默认值
+# ============================================================
+server:
+  port: ${WECHAT_SERVER_PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: wechat-server
+  # 自动加载项目根目录的 .env（以 properties 格式解析），使 IntelliJ / IDEA 直接启动
+  # 也能读到本地配置；文件不存在时静默跳过，不影响容器化部署（改用真实环境变量）。
+  # 依次尝试：当前工作目录、模块目录、上级目录，兼容从仓库根或模块根启动。
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:../../.env[.properties]
+  servlet:
+    multipart:
+      max-file-size: ${WECHAT_FILE_MAX_SIZE_MB:100}MB
+      max-request-size: ${WECHAT_FILE_MAX_SIZE_MB:100}MB
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${WECHAT_DB_URL:jdbc:mysql://localhost:3306/wechat_im?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${WECHAT_DB_USERNAME:root}
+    password: ${WECHAT_DB_PASSWORD:123456}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.zhibo.wechat.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ============================================================
+#  业务自定义配置
+# ============================================================
+wechat:
+  jwt:
+    # HS512 密钥，生产环境必须通过 WECHAT_JWT_SECRET 注入；长度必须 ≥ 64 字节
+    secret: ${WECHAT_JWT_SECRET:dev-only-secret-key-please-change-in-production-0123456789abcdef-EXTRA-PADDING-TO-64-BYTES}
+    expire-hours: ${WECHAT_JWT_EXPIRE_HOURS:72}
+    issuer: wechat-im
+    header: Authorization
+    prefix: "Bearer "
+  websocket:
+    path: ${WECHAT_WS_PATH:/ws}
+    heartbeat-seconds: ${WECHAT_WS_HEARTBEAT_SECONDS:30}
+  file:
+    upload-dir: ${WECHAT_FILE_UPLOAD_DIR:./uploads}
+    max-size-mb: ${WECHAT_FILE_MAX_SIZE_MB:100}
+    user-quota-mb: ${WECHAT_FILE_USER_QUOTA_MB:1024}
+    chunk-size-mb: ${WECHAT_FILE_CHUNK_SIZE_MB:4}
+    upload-session-expire-hours: ${WECHAT_UPLOAD_SESSION_EXPIRE_HOURS:24}
+  media:
+    # 头像等公开资源的外部可访问前缀（含 /api/v1）；留空时按 http://localhost:{port}/api/v1 推导
+    public-base-url: ${WECHAT_MEDIA_PUBLIC_BASE_URL:}
+  offline-message:
+    retention-days: ${WECHAT_OFFLINE_MSG_RETENTION_DAYS:30}
+  login:
+    max-fail-times: ${WECHAT_LOGIN_MAX_FAIL_TIMES:5}
+    lock-minutes: ${WECHAT_LOGIN_LOCK_MINUTES:5}
+  call:
+    ring-timeout-seconds: ${WECHAT_CALL_RING_TIMEOUT_SECONDS:60}
+    reconnect-seconds: ${WECHAT_CALL_RECONNECT_SECONDS:30}
+    stun-urls: ${WECHAT_CALL_STUN_URLS:stun:stun.l.google.com:19302}
+    turn-urls: ${WECHAT_CALL_TURN_URLS:}
+    turn-username: ${WECHAT_CALL_TURN_USERNAME:}
+    turn-credential: ${WECHAT_CALL_TURN_CREDENTIAL:}
+  audit:
+    retention-days: ${WECHAT_AUDIT_RETENTION_DAYS:180}
+  maintenance:
+    # 定时清理 Cron：每天凌晨 3 点
+    clean-cron: ${WECHAT_MAINTENANCE_CLEAN_CRON:0 0 3 * * ?}
+
+# Actuator 健康检查与指标
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  level:
+    root: info
+    com.zhibo.wechat: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{40} - %msg%n"
+  file:
+    name: ${WECHAT_LOG_FILE:./logs/wechat-server.log}
