@@ -80,6 +80,8 @@ function parseMessageExtra(raw: unknown): MessageExtra | undefined {
 interface ChatState {
   conversations: LocalConversation[];
   activeConversationId: string;
+  /** 聊天页面是否处于前台路由（不在聊天页时收到消息不能自动已读） */
+  chatViewActive: boolean;
   messages: Record<string, LocalMessage[]>;
   loading: boolean;
   /** 本地检索关键字 */
@@ -102,6 +104,7 @@ export const useChatStore = defineStore('chat', {
   state: (): ChatState => ({
     conversations: [],
     activeConversationId: '',
+    chatViewActive: false,
     messages: {},
     loading: false,
     searchKeyword: '',
@@ -309,6 +312,16 @@ export const useChatStore = defineStore('chat', {
       const conv = this.conversations.find((c) => c.conversationId === conversationId);
       if (!conv || conv.unreadCount === 0) return;
       await this.updateConversationSummary(conversationId, { unreadCount: 0 });
+    },
+
+    /**
+     * 当前聊天窗口在前台时，把正在查看的会话标记为已读。
+     * 仅在窗口获得焦点时推进水位线，最小化/切到后台期间仍保留未读。
+     */
+    async markActiveConversationRead(): Promise<void> {
+      const conversationId = this.activeConversationId;
+      if (!conversationId || !this.chatViewActive || !document.hasFocus()) return;
+      await this.clearUnread(conversationId);
     },
 
     /**
@@ -570,7 +583,13 @@ export const useChatStore = defineStore('chat', {
         createTime: now,
       };
 
-      // 1. 先写本地 SQLite
+      // 1. 发消息前确认 WebSocket 可用；后端重启或网络抖动时先重连，
+      //    避免消息只落到本地后直接标成 FAILED。
+      if (!(await wsClient.ensureConnected(8000))) {
+        throw new Error('网络连接已断开，正在重连，请稍后重试');
+      }
+
+      // 2. 先写本地 SQLite
       try {
         await window.wechat.db.saveMessage(msg);
       } catch (e: unknown) {
@@ -581,7 +600,7 @@ export const useChatStore = defineStore('chat', {
       }
       this.messages[input.conversationId].push(msg);
 
-      // 2. 通过 WebSocket 发送
+      // 3. 通过 WebSocket 发送；首次失败时重连后再试一次
       const payload: ChatMessagePayload = {
         clientMsgId,
         conversationType: input.conversationType,
@@ -591,11 +610,17 @@ export const useChatStore = defineStore('chat', {
         mediaInfo: plainMediaInfo,
         extra: plainExtra,
       };
-      const ok = wsClient.send('CHAT_MESSAGE', payload);
+      let ok = wsClient.send('CHAT_MESSAGE', payload);
+      if (!ok) {
+        if (await wsClient.ensureConnected(8000)) {
+          ok = wsClient.send('CHAT_MESSAGE', payload);
+        }
+      }
       if (!ok) {
         await this.markFailed(clientMsgId);
+        throw new Error('消息发送失败：网络连接已断开，请稍后重试');
       }
-      // 更新会话摘要：最近一条消息 + 时间
+      // 4. 更新会话摘要：最近一条消息 + 时间
       try {
         await this.updateConversationSummary(input.conversationId, {
           lastMsgContent: summarizeMessage(
@@ -606,6 +631,11 @@ export const useChatStore = defineStore('chat', {
         });
       } catch (e: unknown) {
         throw new Error(`更新会话摘要失败：${e instanceof Error ? e.message : String(e)}`);
+      }
+      // 5. 正在查看当前会话时，发送自己的消息也视为已读，
+      //    清除进入会话前可能残留的未读角标。
+      if (input.conversationId === this.activeConversationId && this.chatViewActive && document.hasFocus()) {
+        void this.clearUnread(input.conversationId);
       }
       return msg;
     },
@@ -625,6 +655,9 @@ export const useChatStore = defineStore('chat', {
           if (payload.serverTime) m.sendTime = payload.serverTime;
         }
       });
+      if (newStatus === 'FAILED' && payload.errorMsg) {
+        ElMessage.error(`消息发送失败：${payload.errorMsg}`);
+      }
     },
 
     /** 接收消息（被动接收） */
@@ -711,6 +744,11 @@ export const useChatStore = defineStore('chat', {
         lastMsgTime: msg.sendTime,
       });
       await this.refreshUnreadFromServer();
+      // 正在看这个会话且窗口在前台：新消息到达即推进已读水位线，
+      // 否则只能等用户再点一次会话列表，红点会一直挂在该会话上。
+      if (conversationId === this.activeConversationId && this.chatViewActive && document.hasFocus()) {
+        await this.clearUnread(conversationId);
+      }
       // 系统通知：窗口不在前台、或消息来自其他会话时弹出，点击可唤起桌面端
       this.notifyIncoming(msg, conversationId);
     },
@@ -764,6 +802,10 @@ export const useChatStore = defineStore('chat', {
 
     /** 重试失败消息（复用 clientMsgId） */
     async retryMessage(msg: LocalMessage) {
+      if (!(await wsClient.ensureConnected(8000))) {
+        await this.markFailed(msg.clientMsgId);
+        throw new Error('网络连接已断开，正在重连，请稍后重试');
+      }
       msg.status = 'SENDING';
       await window.wechat.db.updateMessageStatus(msg.clientMsgId, 'SENDING');
       const payload: ChatMessagePayload = {
@@ -772,11 +814,16 @@ export const useChatStore = defineStore('chat', {
         targetId: Number(msg.conversationId.split('_')[1]),
         msgType: msg.msgType,
         content: msg.content,
-        mediaInfo: msg.mediaInfo,
+        mediaInfo: msg.mediaInfo ? clonePlain(msg.mediaInfo) : undefined,
+        extra: msg.extra ? clonePlain(msg.extra) : undefined,
       };
-      const ok = wsClient.send('CHAT_MESSAGE', payload);
+      let ok = wsClient.send('CHAT_MESSAGE', payload);
+      if (!ok && (await wsClient.ensureConnected(8000))) {
+        ok = wsClient.send('CHAT_MESSAGE', payload);
+      }
       if (!ok) {
         await this.markFailed(msg.clientMsgId);
+        throw new Error('消息重试失败：网络连接已断开，请稍后重试');
       }
     },
 

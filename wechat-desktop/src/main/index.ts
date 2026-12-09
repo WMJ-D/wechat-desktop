@@ -79,6 +79,11 @@ function createWindow(): void {
     void mainWindow.loadFile(path.join(__dirname, '../../dist/index.html'));
   }
 
+  mainWindow.on('focus', () => {
+    // 用户回到窗口后立即停止任务栏闪烁
+    mainWindow?.flashFrame(false);
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
@@ -172,11 +177,15 @@ function registerIpc(): void {
 
   // ---- 系统通知 ----
   ipcMain.handle('notification:show', (_e, title: string, body: string) => {
+    // 来消息时闪烁任务栏图标，提醒用户切回应用；
+    // 窗口已经在前台时不闪，避免干扰正常聊天。
+    flashTaskbarForAttention();
     if (!Notification.isSupported()) return;
     const notification = new Notification({ title, body });
     // 点击通知：唤起并聚焦桌面端窗口
     notification.on('click', () => {
       focusMainWindow();
+      mainWindow?.flashFrame(false);
     });
     notification.show();
   });
@@ -232,6 +241,18 @@ function registerIpc(): void {
     );
     shell.showItemInFolder(target);
   });
+}
+
+/**
+ * 来消息时闪烁任务栏图标（Windows 任务栏按钮）。
+ * 仅当窗口不在前台或已最小化时触发；窗口在前台说明用户已经能看到消息。
+ */
+function flashTaskbarForAttention(): void {
+  if (process.platform !== 'win32') return;
+  const win = mainWindow ?? BrowserWindow.getAllWindows()[0];
+  if (!win || win.isDestroyed()) return;
+  if (win.isFocused() && !win.isMinimized()) return;
+  win.flashFrame(true);
 }
 
 /**

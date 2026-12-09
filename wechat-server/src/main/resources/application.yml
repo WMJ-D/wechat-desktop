@@ -111,6 +111,8 @@ wechat:
   maintenance:
     # 定时清理 Cron：每天凌晨 3 点
     clean-cron: ${WECHAT_MAINTENANCE_CLEAN_CRON:0 0 3 * * ?}
+  # 桌面客户端发布目录：存放安装包与 version.json，供 /api/v1/app/version、/download 使用
+  release-dir: ${WECHAT_RELEASE_DIR:./release}
 
 # Actuator 健康检查与指标
 management:

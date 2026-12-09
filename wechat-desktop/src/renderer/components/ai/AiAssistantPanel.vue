@@ -358,6 +358,8 @@ function format(text: string): string {
 <style scoped lang="scss">
 /* 右侧停靠栏：作为布局的弹性子项，展开时挤压主内容而非遮挡，方便观察 AI 操作页面的效果 */
 .ai-dock {
+  /* 随窗口收缩：宽屏保持 420px，窄窗口最低 300px，避免把聊天区挤成一条竖线 */
+  --ai-dock-width: clamp(300px, 31vw, 420px);
   flex: 0 0 auto;
   width: 0;
   height: 100%;
@@ -365,12 +367,13 @@ function format(text: string): string {
   transition: width var(--duration-normal, 0.3s) var(--ease-standard, ease);
 
   &.open {
-    width: 420px;
+    width: var(--ai-dock-width);
   }
 }
 
 .ai-panel {
-  width: 420px;
+  width: var(--ai-dock-width);
+  min-width: 0;
   height: 100%;
   display: flex;
   flex-direction: column;

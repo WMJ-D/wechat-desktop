@@ -12,7 +12,11 @@ import type { LocalMessage } from '@shared/types';
 
 const props = defineProps<{
   msg: LocalMessage;
+  /** 图片在气泡内的对齐方式：自己发送的靠右，收到的靠左 */
+  align?: 'start' | 'end';
 }>();
+
+const alignClass = computed(() => (props.align === 'end' ? 'media-align-end' : ''));
 
 const downloading = ref(false);
 const downloadProgress = ref(0);
@@ -149,7 +153,7 @@ onBeforeUnmount(() => {
   <div v-if="emojiText" class="media-emoji">{{ emojiText }}</div>
 
   <!-- 图片 / 表情：进入会话即展示，点击可放大预览；悬停可下载原图 -->
-  <div v-else-if="isImage" class="media-image">
+  <div v-else-if="isImage" class="media-image" :class="alignClass">
     <el-image
       v-if="previewUrl && !decodeError"
       :src="previewUrl"
@@ -254,6 +258,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  width: fit-content;
   min-width: 160px;
   max-width: 280px;
 
@@ -278,9 +283,11 @@ onBeforeUnmount(() => {
 }
 
 .media-image {
-  /* 图片按内容宽度显示并靠右，避免与头像之间留出大片空白 */
+  /* 图片宽度跟随内容，左右对齐由消息气泡根据收发方统一控制 */
   display: flex;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: min(280px, 100%);
   position: relative;
 
   .image-preview {
@@ -293,6 +300,10 @@ onBeforeUnmount(() => {
     overflow: hidden;
     /* 点击可放大预览 */
     cursor: zoom-in;
+  }
+
+  &.media-align-end {
+    justify-content: flex-end;
   }
 
   /* 悬停显示下载按钮 */

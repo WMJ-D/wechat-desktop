@@ -1,6 +1,6 @@
 {
   "name": "wechat-desktop",
-  "version": "1.1.0",
+  "version": "1.1.4",
   "description": "即时通信聊天桌面 APP（Electron 客户端）",
   "private": true,
   "main": "dist-electron/main/index.js",

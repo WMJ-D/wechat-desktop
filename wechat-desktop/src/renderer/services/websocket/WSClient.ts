@@ -14,7 +14,6 @@ class WSClient {
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempts = 0;
-  private readonly maxReconnectAttempts = 10;
   private manualClose = false;
   private handlers = new Map<string, Set<MessageHandler>>();
   private statusHandlers = new Set<StatusHandler>();
@@ -24,6 +23,43 @@ class WSClient {
     this.token = token;
     this.manualClose = false;
     this.doConnect();
+  }
+
+  /**
+   * 确保 WebSocket 可用；未连接时立即发起连接并等待 OPEN。
+   * 用于发送消息前兜底，避免后端重启/网络抖动时静默丢消息。
+   */
+  async ensureConnected(timeoutMs = 8000): Promise<boolean> {
+    if (this.isConnected) return true;
+    if (!this.url || !this.token) return false;
+
+    this.manualClose = false;
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    if (this.ws && this.ws.readyState === WebSocket.CLOSING) {
+      this.ws = null;
+    }
+    if (!this.ws || this.ws.readyState === WebSocket.CLOSED) {
+      this.doConnect();
+    }
+
+    return new Promise<boolean>((resolve) => {
+      let settled = false;
+      const finish = (ok: boolean): void => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        off();
+        resolve(ok);
+      };
+      const timer = setTimeout(() => finish(this.isConnected), timeoutMs);
+      const off = this.onStatus((status) => {
+        if (status === 'OPEN') finish(true);
+      });
+      if (this.isConnected) finish(true);
+    });
   }
 
   private doConnect(): void {
@@ -163,12 +199,9 @@ class WSClient {
 
   private scheduleReconnect(): void {
     if (this.manualClose) return;
-    if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-      console.error('WebSocket 重连已达上限');
-      return;
-    }
-    // 指数退避：1s, 2s, 4s, 8s ... 最大 30s
-    const delay = Math.min(30000, 1000 * Math.pow(2, this.reconnectAttempts));
+    // 桌面端可能长时间运行，后端重启/断网后不能放弃重连；
+    // 指数退避封顶 30 秒，持续尝试直到连上或用户退出登录。
+    const delay = Math.min(30000, 1000 * Math.pow(2, Math.min(this.reconnectAttempts, 5)));
     this.reconnectAttempts += 1;
     console.log(`WebSocket ${delay}ms 后第 ${this.reconnectAttempts} 次重连`);
     this.reconnectTimer = setTimeout(() => this.doConnect(), delay);

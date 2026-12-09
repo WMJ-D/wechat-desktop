@@ -18,9 +18,13 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  createDesktopShortcut: true
+  # 覆盖旧安装遗留的快捷方式，避免桌面图标仍指向旧 exe/旧图标
+  createDesktopShortcut: always
   createStartMenuShortcut: true
   shortcutName: WeChatIM
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
 win:
   # 应用图标（由 scripts/build-icon.mjs 生成）
   icon: build/icon.ico

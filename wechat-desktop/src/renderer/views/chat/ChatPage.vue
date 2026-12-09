@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { nextTick, onMounted, onBeforeUnmount, ref, computed, watch } from 'vue';
+import { nextTick, onMounted, onBeforeUnmount, onActivated, onDeactivated, ref, computed, watch } from 'vue';
 import { useChatStore } from '@/store/chat';
 import { useFriendStore } from '@/store/friend';
 import { useUserStore } from '@/store/user';
@@ -141,6 +141,7 @@ const canSaveSelected = computed(() =>
 );
 
 onMounted(async () => {
+  chatStore.chatViewActive = true;
   messageDispatcher.init();
   // 先读取本地隐藏的会话，再加载列表，避免被删会话复活
   await chatStore.loadHiddenConversations();
@@ -149,11 +150,26 @@ onMounted(async () => {
   // 会话列表就绪后再补一次群资料（首屏可能直接落在群聊上）
   await syncGroupSettings();
   document.addEventListener('click', onDocumentClick, true);
+  window.addEventListener('focus', onWindowFocus);
+  // 首屏若已有当前会话，窗口在前台时应立即清掉历史角标
+  void chatStore.markActiveConversationRead();
 });
 
 onBeforeUnmount(() => {
+  chatStore.chatViewActive = false;
   document.removeEventListener('click', onDocumentClick, true);
+  window.removeEventListener('focus', onWindowFocus);
   remindTimers.forEach((t) => window.clearTimeout(t));
+});
+
+// 路由缓存（keep-alive）场景：离开聊天页时关闭自动已读，回来后恢复
+onActivated(() => {
+  chatStore.chatViewActive = true;
+  void chatStore.markActiveConversationRead();
+});
+
+onDeactivated(() => {
+  chatStore.chatViewActive = false;
 });
 
 // 切换会话：退出多选、清空引用、加载群成员
@@ -190,6 +206,11 @@ function onDocumentClick(e: MouseEvent): void {
   const target = e.target as HTMLElement | null;
   if (target?.closest('.emoji-picker') || target?.closest('.emoji-btn')) return;
   emojiVisible.value = false;
+}
+
+/** 窗口重新获得焦点：当前正在查看的会话立即标记为已读 */
+function onWindowFocus(): void {
+  void chatStore.markActiveConversationRead();
 }
 
 // ============================================================
@@ -518,7 +539,11 @@ function onSend(): void {
 }
 
 async function onRetry(msg: LocalMessage): Promise<void> {
-  await chatStore.retryMessage(msg);
+  try {
+    await chatStore.retryMessage(msg);
+  } catch (e: unknown) {
+    ElMessage.error((e as Error).message || '消息重试失败');
+  }
 }
 
 async function onOpenConversation(conversationId: string): Promise<void> {
@@ -1400,7 +1425,11 @@ async function onGroupUpdated(): Promise<void> {
                     :bundle="forwardBundleOf(m)!"
                     @open="openForwardBundle(m)"
                   />
-                  <MessageMedia v-else-if="isMediaMsg(m)" :msg="m" />
+                  <MessageMedia
+                    v-else-if="isMediaMsg(m)"
+                    :msg="m"
+                    :align="m.senderId === userStore.userId ? 'end' : 'start'"
+                  />
                   <!-- @ 提及高亮 -->
                   <div
                     v-else-if="mentionHtmlOf(m)"
@@ -1575,7 +1604,10 @@ async function onGroupUpdated(): Promise<void> {
   height: 100%;
 }
 .conversation-list {
-  width: 260px;
+  /* 会话列表随窗口伸缩，窄屏优先把空间让给消息区 */
+  width: clamp(200px, 21vw, 260px);
+  flex: 0 0 auto;
+  min-width: 0;
   border-right: var(--border-width) solid var(--border-color);
   background: var(--chat-list-bg);
   display: flex;
@@ -1862,6 +1894,10 @@ async function onGroupUpdated(): Promise<void> {
         background: var(--chat-bubble-self-bg);
         color: var(--chat-bubble-self-text);
       }
+      /* 自己发送的图片/文件与说明文字统一靠右 */
+      .bubble.is-media {
+        align-items: flex-end;
+      }
     }
 
     &.highlight .bubble {
@@ -1986,6 +2022,9 @@ async function onGroupUpdated(): Promise<void> {
         /* 媒体气泡按内容收紧，避免图片与头像之间留出大片空白 */
         width: auto;
         max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
   }
@@ -2072,11 +2111,49 @@ async function onGroupUpdated(): Promise<void> {
     .toolbar {
       margin-bottom: 8px;
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 8px 8px;
     }
     .send-bar {
       margin-top: 8px;
       text-align: right;
+    }
+  }
+}
+
+/* 窄窗口：压缩会话列表与聊天区内边距，让气泡保持可读宽度 */
+@media (max-width: 1120px) {
+  .conversation-list {
+    .list-header {
+      padding: 14px 12px;
+    }
+
+    .conversation-item {
+      gap: 10px;
+      padding: 10px 12px;
+    }
+
+    /* 窄屏列表优先保留备注/群名，昵称放到悬停 title 中 */
+    .conv-name .conv-nick {
+      display: none;
+    }
+  }
+
+  .chat-area {
+    .chat-header {
+      padding: 10px 14px;
+    }
+
+    .message-list {
+      padding: 12px 14px;
+    }
+
+    .chat-input {
+      padding: 10px 14px;
+    }
+
+    .message-row .bubble-wrap {
+      max-width: min(74%, 520px);
     }
   }
 }
