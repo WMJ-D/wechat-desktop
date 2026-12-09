@@ -16,6 +16,7 @@ import lombok.Getter;
  * 6xxx    云端文件
  * 7xxx    音视频通话
  * 8xxx    消息/媒体
+ * 9xxx    AI 助手
  * </p>
  */
 @Getter
@@ -113,7 +114,14 @@ public enum ErrorCode {
     WS_UNKNOWN_TYPE(8008, "不支持的消息类型"),
     MSG_NOT_FOUND(8009, "消息不存在"),
     MSG_RECALL_NOT_ALLOWED(8010, "该消息不能撤回"),
-    MSG_RECALL_TIMEOUT(8011, "超过 2 分钟的消息不能撤回");
+    MSG_RECALL_TIMEOUT(8011, "超过 2 分钟的消息不能撤回"),
+
+    // ===== AI 助手（9xxx） =====
+    AI_NOT_CONFIGURED(9001, "尚未配置大模型，请联系管理员在服务端配置 wechat.ai"),
+    AI_DISABLED(9002, "AI 助手已停用"),
+    AI_CONVERSATION_NOT_FOUND(9003, "AI 会话不存在"),
+    AI_MESSAGE_INVALID(9004, "提问内容为空或超出长度限制"),
+    AI_UPSTREAM_ERROR(9005, "大模型服务调用失败");
 
     private final int code;
     private final String message;

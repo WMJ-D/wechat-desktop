@@ -92,6 +92,20 @@ wechat:
     turn-urls: ${WECHAT_CALL_TURN_URLS:}
     turn-username: ${WECHAT_CALL_TURN_USERNAME:}
     turn-credential: ${WECHAT_CALL_TURN_CREDENTIAL:}
+  ai:
+    # AI 助手大模型配置：仅服务端注入，前端不可修改；API Key 不会回传客户端
+    enabled: ${WECHAT_AI_ENABLED:true}
+    # OpenAI 兼容接口地址，填到 /v1 即可（自动补全 /chat/completions）
+    base-url: ${WECHAT_AI_BASE_URL:}
+    api-key: ${WECHAT_AI_API_KEY:}
+    model: ${WECHAT_AI_MODEL:}
+    temperature: ${WECHAT_AI_TEMPERATURE:0.3}
+    max-tokens: ${WECHAT_AI_MAX_TOKENS:1200}
+    # Agent 工具调用最大轮数与上下文历史条数
+    max-rounds: ${WECHAT_AI_MAX_ROUNDS:6}
+    history-limit: ${WECHAT_AI_HISTORY_LIMIT:20}
+    timeout-seconds: ${WECHAT_AI_TIMEOUT_SECONDS:60}
+    stream-timeout-seconds: ${WECHAT_AI_STREAM_TIMEOUT_SECONDS:120}
   audit:
     retention-days: ${WECHAT_AUDIT_RETENTION_DAYS:180}
   maintenance:

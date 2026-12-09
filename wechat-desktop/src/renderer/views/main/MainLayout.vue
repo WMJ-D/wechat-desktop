@@ -3,17 +3,20 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
   ChatDotRound, User, UserFilled, Camera, FolderOpened, SwitchButton, Brush, Setting, Download,
+  MagicStick,
 } from '@element-plus/icons-vue';
 import { useUserStore } from '@/store/user';
 import { useSettingsStore } from '@/store/settings';
 import { useChatStore } from '@/store/chat';
 import { useFriendStore } from '@/store/friend';
 import { useUpdateStore } from '@/store/update';
+import { useAiStore } from '@/store/ai';
 import { wsClient } from '@/services/websocket/WSClient';
 import { logoutApi } from '@/api/auth';
 import { showDangerConfirm } from '@/utils/dialog';
 import ThemePanel from '@/components/global/ThemePanel.vue';
 import UserAvatar from '@/components/global/UserAvatar.vue';
+import AiAssistantPanel from '@/components/ai/AiAssistantPanel.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -22,6 +25,7 @@ const settingsStore = useSettingsStore();
 const chatStore = useChatStore();
 const friendStore = useFriendStore();
 const updateStore = useUpdateStore();
+const aiStore = useAiStore();
 const themeDialogVisible = ref(false);
 
 const menus = [
@@ -158,6 +162,18 @@ async function onDownloadUpdate(): Promise<void> {
       </nav>
 
       <div class="bottom">
+        <!-- AI 助手：右侧可折叠面板，展开后可边聊边观察页面变化 -->
+        <el-tooltip content="AI 助手" placement="right" effect="light">
+          <button
+            type="button"
+            class="sidebar-action"
+            :class="{ 'is-active': aiStore.open }"
+            aria-label="AI 助手"
+            @click="aiStore.togglePanel()"
+          >
+            <el-icon :size="18"><MagicStick /></el-icon>
+          </button>
+        </el-tooltip>
         <!-- 版本更新提示：有新版本时出现，点击下载安装包 -->
         <el-tooltip
           v-if="updateStore.hasUpdate"
@@ -186,6 +202,9 @@ async function onDownloadUpdate(): Promise<void> {
     <main class="content">
       <router-view />
     </main>
+
+    <!-- AI 助手：右侧全局可折叠面板 -->
+    <AiAssistantPanel />
 
     <!-- 外观主题设置 -->
     <el-dialog
@@ -351,6 +370,12 @@ async function onDownloadUpdate(): Promise<void> {
     &.is-danger:hover {
       color: var(--danger-color);
       background: var(--danger-soft);
+    }
+
+    /* AI 助手入口：展开时保持高亮 */
+    &.is-active {
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
     }
 
     /* 版本更新入口：右下角红点提示 */
